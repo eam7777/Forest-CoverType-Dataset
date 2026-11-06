@@ -3,6 +3,7 @@
 import os
 import numpy as np
 import pandas as pd
+from sklearn.model_selection import train_test_split
 
 
 ###############################
@@ -45,3 +46,77 @@ def load_raw(path):
     # Reads dataframe, column names, and label column names 
     dataframe = pd.read_csv(path)
     #dataframe.shape is (581012, 11)
+
+    # features removing the column for label names
+    features = [column for column in dataframe.columns if column != LABEL_COLUMN]
+
+    # IDs for all classes in dataset 
+    class_ids = np.sort(dataframe[LABEL_COLUMN].unique())
+
+    return dataframe, features, class_ids
+
+def choose_classes(classes):
+    # Random using STUDENT_ID as the seed, making the output deterministic depending on the student ID
+    random_gen = np.random.default_rng(STUDENT_ID)
+    # print(random_num)
+    random_classes = np.sort(random_gen.choice(classes, size=K_CLASSES, replace=False))
+    return random_classes
+
+def sampling(chosen_classes, dataframe):
+    sampled = []
+    # Each k class, sample SAMPLE_SIZE_PER_K samples from the filtered rows, if possible
+    for k in chosen_classes:
+        only_k_class = dataframe[dataframe[LABEL_COLUMN] == k]
+        if len(only_k_class) < SAMPLE_SIZE_PER_K:
+            raise ValueError("Sample size too large for class")
+        
+        sampled.append(only_k_class.sample(n=SAMPLE_SIZE_PER_K, random_state=STUDENT_ID))
+
+    # Returning a single dataframe with all samples, and all features in tact, with no index.
+    combined_samples = pd.concat(sampled).reset_index(drop=True)
+    return combined_samples
+
+def mapping(samples, random_classes):
+    # Making sure the tree types can be accessed by class number, even when classes are not sequential
+    class_map = {old_class: new_class for new_class, old_class in enumerate(random_classes)}
+    sample_row_type = samples[LABEL_COLUMN].map(class_map).to_numpy() # accessed like sample_row_type[0] = 0 for class 0 in class_map, sample_row_type[3000] = 1 for class 1 in class_map, etc.
+    names = [CLASS_NAMES[old_class] for old_class in random_classes]
+    return sample_row_type, names
+
+def splitting(X,y):
+    # Splitting the samples into train, validation, and test sets
+    # X_train = (8000, 10), y_train = (8000,), X_val = (2000, 10), y_val = (2000,), X_test = (2500, 10), y_test = (2500,)
+    X_rest, X_test, y_rest, y_test = train_test_split(X, y, test_size=TEST_SPLIT_RATIO, random_state=STUDENT_ID)
+    X_train, X_val, y_train, y_val = train_test_split(X_rest, y_rest, test_size=VALIDATION_SPLIT_RATIO, random_state=STUDENT_ID)
+    return X_train, y_train, X_val, y_val, X_test, y_test
+
+def class_split_table(y_train, y_val, y_test, class_names):
+    # convenience sake saving the stuff in a file
+    rows = []
+    for k, name in enumerate(class_names):
+        rows.append({
+            "class": name,
+            "train": int(np.sum(y_train == k)),
+            "validation": int(np.sum(y_val == k)),
+            "test": int(np.sum(y_test == k)),
+        })
+    return pd.DataFrame(rows)
+
+# Testing
+if __name__ == "__main__":
+    # Test the load_raw function
+    dataframe, features, class_ids = load_raw(DATA_PATH)
+    random_classes = choose_classes(class_ids) # Pick random K of 7 classes
+    samples = sampling(random_classes, dataframe) # Take 2500 rows from each class K, and put into one big dataframe samples
+    sample_row_type, chosen_class_names = mapping(samples, random_classes) # Map class K to index i, with name = i mapping
+    X_train, y_train, X_val, y_val, X_test, y_test = splitting(samples[features].to_numpy(), sample_row_type) # Split samples into train, val, test
+    # print(f"Dataframe shape: {dataframe.shape}")
+    # print(f"Features: {features}")
+    # print(f"Cover type counts: {cover_type_count}")
+    # print(f"Chosen classes: {random_classes}")
+    # print(f"Class of row 1500: {names[sample_row_type[1500]]} = {sample_row_type[1500]}")
+    # print("How many of each class:", np.bincount(y_train)) # result: [1615 1562 1641 1595 1587]
+    # print(chosen_class_names)
+    # split_table = class_split_table(y_train, y_val, y_test, chosen_class_names)
+    # os.makedirs(RESULTS_DIR, exist_ok=True)
+    # split_table.to_csv(os.path.join(RESULTS_DIR, "class_split.csv"), index=False)
