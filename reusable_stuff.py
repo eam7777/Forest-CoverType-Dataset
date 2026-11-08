@@ -4,6 +4,7 @@ import os
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
 
 
 ###############################
@@ -90,8 +91,20 @@ def splitting(X,y):
     X_train, X_val, y_train, y_val = train_test_split(X_rest, y_rest, test_size=VALIDATION_SPLIT_RATIO, random_state=STUDENT_ID)
     return X_train, y_train, X_val, y_val, X_test, y_test
 
+def standardise(a, b, c):
+    # Standardising the features using StandardScaler from sklearn as per the brief, reusable with x data and y data
+    scaler = StandardScaler().fit(a)
+    return scaler.transform(a), scaler.transform(b), scaler.transform(c)
+
+def one_hot(label):
+    # For the output layers, 5 outputs, with the expected output being a "one_hot" array with 1 in the expected class index, and 0 for others
+    # Lab 4 stuff
+    hot_row = np.eye(K_CLASSES)[label]
+    return hot_row
+
+
 def class_split_table(y_train, y_val, y_test, class_names):
-    # convenience sake saving the stuff in a file
+    # convenience sake saving the stuff in a file, only needed once
     rows = []
     for k, name in enumerate(class_names):
         rows.append({
@@ -102,8 +115,8 @@ def class_split_table(y_train, y_val, y_test, class_names):
         })
     return pd.DataFrame(rows)
 
-# Testing
-if __name__ == "__main__":
+# run data processing in one go
+def data():
     # Test the load_raw function
     dataframe, features, class_ids = load_raw(DATA_PATH)
     random_classes = choose_classes(class_ids) # Pick random K of 7 classes
@@ -120,3 +133,9 @@ if __name__ == "__main__":
     # split_table = class_split_table(y_train, y_val, y_test, chosen_class_names)
     # os.makedirs(RESULTS_DIR, exist_ok=True)
     # split_table.to_csv(os.path.join(RESULTS_DIR, "class_split.csv"), index=False)
+    X_train, X_val, X_test = standardise(X_train, X_val, X_test)
+    # print(X_train.mean(axis=0).round(6), X_train.std(axis=0).round(6))
+    # print(one_hot(y_train[0]), chosen_class_names[np.argmax(one_hot(y_train[0]))]) # Doing chosen_class_names(np.argmax(one_hot(y_train[n]))) on row n of the dataframe returns the class index corresponding to chosen_class_names
+
+if __name__ == "__main__":
+    data()
