@@ -39,6 +39,7 @@ CLASS_NAMES = {
 #     Reusable Functions      #
 ###############################
 
+# DATA PROCESSING FUNCTIONS
 
 def load_raw(path):
     if not os.path.exists(path):
@@ -136,6 +137,30 @@ def data():
     X_train, X_val, X_test = standardise(X_train, X_val, X_test)
     # print(X_train.mean(axis=0).round(6), X_train.std(axis=0).round(6))
     # print(one_hot(y_train[0]), chosen_class_names[np.argmax(one_hot(y_train[0]))]) # Doing chosen_class_names(np.argmax(one_hot(y_train[n]))) on row n of the dataframe returns the class index corresponding to chosen_class_names
+
+
+# ACTIVATION FUNCTIONS
+
+def sigmoid(x): # 1/(1 + e^-x)
+    return 1 / (1 + np.exp(-x))
+
+def sigmoid_slope(x): # sigmoid(x) * (1 - sigmoid(x))
+    d = sigmoid(x)
+    return d * (1 - d)
+
+def relu(x): # bigger value out of 0 and x
+    return np.maximum(0, x)
+
+def relu_slope(x): # slope of relu, 1 if x>0 else 0
+    return np.where(x>0, 1.0, 0.0) #Fastest one by a little bit
+    # return (x>0).astype(float) # Also works but abit slower
+
+def tanh(x): # (e^x - e^-x)/(e^x + e^-x)
+    return np.tanh(x)
+
+def tanh_slope(x): # 1 - tanh(x)^2
+    return 1 - np.tanh(x)**2
+
 
 if __name__ == "__main__":
     data()
