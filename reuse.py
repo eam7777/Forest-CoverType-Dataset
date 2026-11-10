@@ -20,6 +20,7 @@ RESULTS_DIR = os.path.join(CODE_DIR, "results")
 # data stuff
 LABEL_COLUMN = "Cover_Type"
 K_CLASSES = 5
+N_FEATURES = 10
 SAMPLE_SIZE_PER_K = 2500
 TEST_SPLIT_RATIO = 0.2
 VALIDATION_SPLIT_RATIO = 0.2
@@ -59,7 +60,7 @@ def load_raw(path):
 
 def choose_classes(classes):
     # Random using STUDENT_ID as the seed, making the output deterministic depending on the student ID
-    random_gen = np.random.default_rng(STUDENT_ID)
+    random_gen = np.random.default_rng(STUDENT_ID)     
     # print(random_num)
     random_classes = np.sort(random_gen.choice(classes, size=K_CLASSES, replace=False))
     return random_classes
@@ -122,8 +123,8 @@ def data():
     dataframe, features, class_ids = load_raw(DATA_PATH)
     random_classes = choose_classes(class_ids) # Pick random K of 7 classes
     samples = sampling(random_classes, dataframe) # Take 2500 rows from each class K, and put into one big dataframe samples
-    sample_row_type, chosen_class_names = mapping(samples, random_classes) # Map class K to index i, with name = i mapping
-    X_train, y_train, X_val, y_val, X_test, y_test = splitting(samples[features].to_numpy(), sample_row_type) # Split samples into train, val, test
+    y, class_names = mapping(samples, random_classes) # Map class K to index i, with name = i mapping
+    X_train, y_train, X_val, y_val, X_test, y_test = splitting(samples[features].to_numpy(), y) # Split samples into train, val, test
     # print(f"Dataframe shape: {dataframe.shape}")
     # print(f"Features: {features}")
     # print(f"Cover type counts: {cover_type_count}")
@@ -137,9 +138,11 @@ def data():
     X_train, X_val, X_test = standardise(X_train, X_val, X_test)
     # print(X_train.mean(axis=0).round(6), X_train.std(axis=0).round(6))
     # print(one_hot(y_train[0]), chosen_class_names[np.argmax(one_hot(y_train[0]))]) # Doing chosen_class_names(np.argmax(one_hot(y_train[n]))) on row n of the dataframe returns the class index corresponding to chosen_class_names
+    x = samples[features].to_numpy(dtype=float)
+    return {"X_train": X_train, "y_train": y_train, "Y_train": one_hot(y_train), "X_val": X_val,     "y_val": y_val,     "Y_val": one_hot(y_val), "X_test": X_test,   "y_test": y_test,   "Y_test": one_hot(y_test), "class_names": class_names}
 
 
-# ACTIVATION FUNCTIONS
+# ACTIVATION FUNCTIONS, using sigmoid at output layer for both models, then tanh at hidden layers for baseline model, and relu at hidden layers for deep model
 
 def sigmoid(x): # 1/(1 + e^-x)
     return 1 / (1 + np.exp(-x))
@@ -162,5 +165,52 @@ def tanh_slope(x): # 1 - tanh(x)^2
     return 1 - np.tanh(x)**2
 
 
+# LOSS FUNCTIONS, using BCE at output layer
+
+def BCE(y_true, y_pred): # only actually used to see the average loss, not actual training since BCE derivative is y_true-y_pred, which is actually used for training 
+    # Kind of is used in training for the patience and early stopping thingy
+    # BCE = -1/n * sum(y_true * log(y_pred) + (1 - y_true) * log(1 - y_pred))
+    e = 1e-12 
+    y_pred = np.clip(y_pred, e, 1 - e)
+    bce_node = -(y_true * np.log(y_pred) + (1 - y_true) * np.log(1 - y_pred)) # natural log np.log()
+    bce = np.mean(np.sum(bce_node, axis=1)) 
+    return bce
+
+def error_signal(y_true, y_pred): # BCE derivative used with sigmoid as activation function, used for training
+    # error signal = y_true - y_pred
+    n = y_true.shape[0] # number of samples in the batch
+    return (y_true - y_pred) / n # returns an array of error signals for each output node
+
+
+# INITIALISATION FUNCTIONS, only need Glorot and He, since no SELU is used for LeCun. m = input, n = output
+
+def glorot(m,n,rng):
+    variance = 2/(m+n)
+    return rng.normal(0.0, np.sqrt(variance), size=(m, n))
+
+def he(m,n,rng):
+    variance = 2/m
+    return rng.normal(0.0, np.sqrt(variance), size=(m,n))
+
+def initialise_weight(m,n,rng, what_activation, is_output):
+    if not is_output and what_activation=="relu":
+        return he(m,n,rng)
+    else:
+        return glorot(m,n,rng)
+
+    
+
+# Testing print functions :)
+def tester():
+    # z = np.array([[1.0, 2.0, 3.0]])
+    # print(BCE(np.array([[0, 0, 1]]), sigmoid(z)))      # 3.4888...
+    # print(BCE(np.eye(5)[[0, 3]], np.full((2, 5), 0.5)))  # 3.4657... (5 x ln 2)
+    # print(error_signal(np.array([[0, 0, 0, 1, 0]]), np.array([[0.1, 0.2, 0.05, 0.7, 0.3]])))
+    # rng = np.random.default_rng(STUDENT_ID)
+
+    pass
+
+
 if __name__ == "__main__":
-    data()
+    d = data()
+    tester()
