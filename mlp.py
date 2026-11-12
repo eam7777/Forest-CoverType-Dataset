@@ -17,6 +17,8 @@ def get_activation(name):
         print(f"Key Error caught: no known activation function called: {name}")
 
 
+class mlp:
+    pass
 
 
 
