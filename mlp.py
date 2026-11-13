@@ -42,14 +42,13 @@ class mlp:
         return total
 
     def forward(self,X): # Takes the input X, runs the weighted sum and activation function, then returns
-        epoch = {}
         v_output = [X] # a table of values, starting at the input variables
         w_sums = []
         for layer in range(len(self.layer_sizes)-1):
             v_input = v_output[-1] # data from previous entry (layer=0, will just be X, layer=1 will be hidden layer 1's outputs)
-            sums = (v_input @ self.weights[layer]) + self.biases[layer] # big cross multiplication with biases
+            sums = (v_input @ self.weights[layer]) + self.biases[layer] # big matrix multiplication with biases
 
-            if layer == len(self.layer_sizes) - 1:
+            if layer == len(self.layer_sizes) - 2:
                 output = reuse.sigmoid(sums) # Output layer
             else:
                 output = self.activation(sums) # not output layer
@@ -57,8 +56,8 @@ class mlp:
             w_sums.append(sums) # stores each layers nodes weighted sums
             v_output.append(output) # stores each layers nodes output values
 
-        epoch = {"V":v_output,"W":w_sums}
-        return output, epoch
+        stored = {"V":v_output,"Z":w_sums}
+        return output, stored
 
 
 
