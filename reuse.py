@@ -33,6 +33,7 @@ CLASS_NAMES = {
     6: "Douglas fir",
     7: "Krummholz",
 }
+LEARNING_RATE = 0.05
 
 
 
@@ -179,7 +180,7 @@ def BCE(y_true, y_pred): # only actually used to see the average loss, not actua
 def error_signal(y_true, y_pred): # BCE derivative used with sigmoid as activation function, used for training
     # error signal = y_true - y_pred
     n = y_true.shape[0] # number of samples in the batch
-    return (y_true - y_pred) / n # returns an array of error signals for each output node
+    return (y_true - y_pred) / n # returns an array of error signals for each output node for each sample
 
 
 # INITIALISATION FUNCTIONS, only need Glorot and He, since no SELU is used for LeCun. m = input, n = output
