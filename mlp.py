@@ -49,16 +49,16 @@ class mlp:
             v_input = v_output[-1] # data from previous entry (layer=0, will just be X, layer=1 will be hidden layer 1's outputs)
             total = (v_input @ self.weights[layer]) + self.biases[layer] # big matrix multiplication with biases
 
-            if layer == n_layers - 1:
-                output = reuse.sigmoid(total) # Output layer
-            else:
-                output = self.activation(total) # not output layer
+            if layer == n_layers - 1: # Output layer
+                output = reuse.sigmoid(total)
+            else: # not output layer
+                output = self.activation(total)
 
             w_sums.append(total) # stores each layers nodes weighted sums
             v_output.append(output) # stores each layers nodes output values
 
         stored = {"V":v_output,"Z":w_sums}
-        return output, stored
+        return output, stored # Output is used only for when calculating loss/validation, stored is only used for training
 
     def backward(self, stored, Y):
         v_output = stored["V"]
@@ -79,10 +79,8 @@ class mlp:
             if layer>0:
                 blame = error_signal @ self.weights[layer].T
                 error_signal = blame * self.activation_slope(w_sums[layer - 1])
-            
 
         return gradient_w, gradient_b
-
 
     def update(self, gradient_w, gradient_b):
         for layer in range(len(self.layer_sizes) - 1):
@@ -90,7 +88,7 @@ class mlp:
             self.biases[layer] -= reuse.LEARNING_RATE * gradient_b[layer]
 
     def step(self, X, Y):
-        output, stored = self.forward(X)
+        unused, stored = self.forward(X)
         gradient_w, gradient_b = self.backward(stored, Y)
         self.update(gradient_w, gradient_b)
 
@@ -102,4 +100,36 @@ if __name__ == "__main__":
 
     # f, slope = get_activation("tanh")
     # print(f(np.array([0.0, 1.0])), slope(np.array([0.0])))
-    pass
+
+    np.set_printoptions(precision=4, suppress=True) # so i dont have to format every print
+
+    # steps to running it:
+    # 1. reuse.data() 
+    # 2. initialise: var = mlp([<node count per layer>],"relu")
+    # 3. do the training as shown
+
+    # setup
+    deep = mlp([10, 64, 32, 16, 5], "relu")
+    #print("weight shapes:", [w.shape for w in deep.weights])
+    #print("parameters:", deep.num_parameters())
+
+    # Initial test (unneeded for it to work)
+    # output, unused = deep.forward(d["X_val"])
+    # print(f"before training: val loss {reuse.BCE(d["Y_val"], output):.4f}, "
+    #       f"validation accuracy {np.mean(np.argmax(output, axis=1) == d["y_val"]):.3f}")
+
+    # training
+    d = reuse.data()
+    rng = np.random.default_rng(reuse.STUDENT_ID)
+    batch_size = 64 # Done in batches of size n, if it cuts off at end python just does a smaller batch
+    n_epochs = 50
+    for epoch in range(1, n_epochs + 1):
+        order = rng.permutation(len(d["X_train"]))
+        for start in range(0, len(d["X_train"]), batch_size):
+            end = start + batch_size
+            rows = order[start:end]
+            deep.step(d["X_train"][rows], d["Y_train"][rows])
+
+        # Getting validation and loss
+        output, unused = deep.forward(d["X_val"])
+        print(f"epoch {epoch}: val loss {reuse.BCE(d["Y_val"], output):.4f}, "f"validation accuracy {np.mean(np.argmax(output, axis=1) == d["y_val"]):.3f}")

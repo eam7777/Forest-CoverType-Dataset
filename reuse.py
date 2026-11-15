@@ -120,6 +120,7 @@ def class_split_table(y_train, y_val, y_test, class_names):
 
 # run data processing in one go
 def data():
+    np.set_printoptions(precision=4, suppress=True) # so i dont have to format every print
     # Test the load_raw function
     dataframe, features, class_ids = load_raw(DATA_PATH)
     random_classes = choose_classes(class_ids) # Pick random K of 7 classes
@@ -203,6 +204,7 @@ def initialise_weight(m,n,rng, what_activation, is_output):
 
 # Testing print functions :)
 def tester():
+    np.set_printoptions(precision=4, suppress=True) # so i dont have to format every print
     # z = np.array([[1.0, 2.0, 3.0]])
     # print(BCE(np.array([[0, 0, 1]]), sigmoid(z)))      # 3.4888...
     # print(BCE(np.eye(5)[[0, 3]], np.full((2, 5), 0.5)))  # 3.4657... (5 x ln 2)
