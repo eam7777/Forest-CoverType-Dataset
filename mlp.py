@@ -44,11 +44,12 @@ class mlp:
     def forward(self,X): # Takes the input X, runs the weighted sum and activation function, then returns
         v_output = [X] # a table of values, starting at the input variables
         w_sums = []
-        for layer in range(len(self.layer_sizes)-1):
+        n_layers = len(self.layer_sizes) - 1
+        for layer in range(n_layers):
             v_input = v_output[-1] # data from previous entry (layer=0, will just be X, layer=1 will be hidden layer 1's outputs)
             sums = (v_input @ self.weights[layer]) + self.biases[layer] # big matrix multiplication with biases
 
-            if layer == len(self.layer_sizes) - 2:
+            if layer == n_layers - 1:
                 output = reuse.sigmoid(sums) # Output layer
             else:
                 output = self.activation(sums) # not output layer
@@ -59,6 +60,22 @@ class mlp:
         stored = {"V":v_output,"Z":w_sums}
         return output, stored
 
+    def backward(self, stored, Y):
+        v_output = stored["v"]
+        w_sums = stored["Z"]
+        n_layers = len(self.layer_sizes) - 1
+        n_samples = len(Y)
+        gradient_w = [None] * n_layers
+        gradient_b = [None] * n_layers
+        error_signal = reuse.error_signal(Y, v_output[-1]) # Finding error of the output layer v_output[-1]
+
+        for layer in range(n_layers-1, -1, -1): # going backward
+            v_input = v_output[layer]
+            weights = self.weights[layer] # get all the current weights going into the current layer
+            
+            
+
+        return gradient_w, gradient_b
 
 
 
