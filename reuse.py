@@ -140,7 +140,6 @@ def data():
     X_train, X_val, X_test = standardise(X_train, X_val, X_test)
     # print(X_train.mean(axis=0).round(6), X_train.std(axis=0).round(6))
     # print(one_hot(y_train[0]), chosen_class_names[np.argmax(one_hot(y_train[0]))]) # Doing chosen_class_names(np.argmax(one_hot(y_train[n]))) on row n of the dataframe returns the class index corresponding to chosen_class_names
-    x = samples[features].to_numpy(dtype=float)
     return {"X_train": X_train, "y_train": y_train, "Y_train": one_hot(y_train), "X_val": X_val,     "y_val": y_val,     "Y_val": one_hot(y_val), "X_test": X_test,   "y_test": y_test,   "Y_test": one_hot(y_test), "class_names": class_names}
 
 

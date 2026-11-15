@@ -17,7 +17,7 @@ def get_activation(name):
         print(f"Key Error caught: no known activation function called: {name}")
 
 
-class mlp:
+class MLP:
     # Default activation is ReLU in all hidden layers, only the 
     def __init__(self, layers, activation):
         self.layer_sizes = layers
@@ -92,6 +92,32 @@ class mlp:
         gradient_w, gradient_b = self.backward(stored, Y)
         self.update(gradient_w, gradient_b)
 
+    def train(self, d, n_epochs, batch_size):
+        rng = np.random.default_rng(reuse.STUDENT_ID)
+        history = {"train_loss": [], "val_loss": [], "val_accuracy": []}
+        for epoch in range(1, n_epochs+1):
+            order = rng.permutation(len(d["X_train"]))
+            for start in range(0, len(d["X_train"]), batch_size):
+                end = start + batch_size
+                rows = order[start:end]
+                self.step(d["X_train"][rows], d["Y_train"][rows])
+
+            # Getting validation and loss
+            train_output, unused = self.forward(d["X_train"])
+            validation_output, unused = self.forward(d["X_val"])
+            train_loss = reuse.BCE(d["Y_train"], train_output)
+            validation_loss = reuse.BCE(d["Y_val"], validation_output)
+            validation_accuracy = np.mean(np.argmax(validation_output, axis=1) == d["y_val"])
+
+            #Using the epoch as the index anyways (well minus 1 cuz it looks nicer when printed), record the history of training loss, validation loss, and validation accuracy
+            history["train_loss"].append(train_loss)
+            history["val_loss"].append(validation_loss)
+            history["val_accuracy"].append(validation_accuracy)
+
+            # Test print
+            print(f"epoch {epoch}: train loss {train_loss:.4f}, validation loss {validation_loss:.4f}, "f"validation accuracy {validation_accuracy:.3f}")
+
+
 
 #Testing
 
@@ -109,7 +135,7 @@ if __name__ == "__main__":
     # 3. do the training as shown
 
     # setup
-    deep = mlp([10, 64, 32, 16, 5], "relu")
+    # deep = mlp([10, 64, 32, 16, 5], "relu")
     #print("weight shapes:", [w.shape for w in deep.weights])
     #print("parameters:", deep.num_parameters())
 
@@ -119,17 +145,17 @@ if __name__ == "__main__":
     #       f"validation accuracy {np.mean(np.argmax(output, axis=1) == d["y_val"]):.3f}")
 
     # training
-    d = reuse.data()
-    rng = np.random.default_rng(reuse.STUDENT_ID)
-    batch_size = 64 # Done in batches of size n, if it cuts off at end python just does a smaller batch
-    n_epochs = 50
-    for epoch in range(1, n_epochs + 1):
-        order = rng.permutation(len(d["X_train"]))
-        for start in range(0, len(d["X_train"]), batch_size):
-            end = start + batch_size
-            rows = order[start:end]
-            deep.step(d["X_train"][rows], d["Y_train"][rows])
+    # d = reuse.data()
+    # rng = np.random.default_rng(reuse.STUDENT_ID)
+    # batch_size = 64 # Done in batches of size n, if it cuts off at end python just does a smaller batch
+    # n_epochs = 50
+    # for epoch in range(1, n_epochs + 1):
+    #     order = rng.permutation(len(d["X_train"]))
+    #     for start in range(0, len(d["X_train"]), batch_size):
+    #         end = start + batch_size
+    #         rows = order[start:end]
+    #         deep.step(d["X_train"][rows], d["Y_train"][rows])
 
-        # Getting validation and loss
-        output, unused = deep.forward(d["X_val"])
-        print(f"epoch {epoch}: val loss {reuse.BCE(d["Y_val"], output):.4f}, "f"validation accuracy {np.mean(np.argmax(output, axis=1) == d["y_val"]):.3f}")
+    #     # Getting validation and loss
+    #     output, unused = deep.forward(d["X_val"])
+    #     print(f"epoch {epoch}: val loss {reuse.BCE(d["Y_val"], output):.4f}, "f"validation accuracy {np.mean(np.argmax(output, axis=1) == d["y_val"]):.3f}")
