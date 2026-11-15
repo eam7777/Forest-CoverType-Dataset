@@ -21,13 +21,13 @@ class mlp:
     # Default activation is ReLU in all hidden layers, only the 
     def __init__(self, layers, activation):
         self.layer_sizes = layers
-        self.activation, self.activation_slope = reuse.get_activation(activation)
+        self.activation, self.activation_slope = get_activation(activation)
         self.rng = np.random.default_rng(reuse.STUDENT_ID)
 
         #weights and biases in a 2d array showing
         self.weights = []
         self.biases = []
-        tables = len(layers-1)
+        tables = len(layers) - 1
         for i, (m,n) in enumerate(zip(layers[:-1],layers[1:])): # Starting at hidden layer's 1 and 2, so on, finding m inputs, and n outputs
             is_output = (i == tables-1) # check if we at the output layer for initialising next weights
             self.weights.append(reuse.initialise_weight(m,n,self.rng,activation,is_output))
