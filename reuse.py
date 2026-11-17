@@ -5,6 +5,7 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
+import matplotlib.pyplot as plot
 
 
 ###############################
@@ -146,6 +147,7 @@ def data():
 # ACTIVATION FUNCTIONS, using sigmoid at output layer for both models, then tanh at hidden layers for baseline model, and relu at hidden layers for deep model
 
 def sigmoid(x): # 1/(1 + e^-x)
+    x = np.clip(x, -500, 500) # Kept getting runtime errors when overfitting occured
     return 1 / (1 + np.exp(-x))
 
 def sigmoid_slope(x): # sigmoid(x) * (1 - sigmoid(x))
@@ -200,6 +202,34 @@ def initialise_weight(m,n,rng, what_activation, is_output):
         return glorot(m,n,rng)
 
     
+# GRAPHING FUNCTIONS, takes history from MLP class and plots graphs
+
+def plot_graphs(history, model):
+    epochs = range(1, len(history["train_loss"])+ 1) # Just how many epochs there are starting at 1
+    figure, (loss_axis, accuracy_axis) = plot.subplots(1, 2, figsize=(11, 4))
+    
+    # LOSS graph
+    loss_axis.plot(epochs, history["train_loss"], label="training")
+    loss_axis.plot(epochs, history["validation_loss"], label="validation")
+    loss_axis.set_title(f"{model}: loss")
+    loss_axis.set_xlabel("epoch")
+    loss_axis.set_ylabel("BCE loss")
+    loss_axis.legend()
+
+    # ACCURACY graph
+    accuracy_axis.plot(epochs, history["train_accuracy"], label="training")
+    accuracy_axis.plot(epochs, history["validation_accuracy"], label="validation")
+    accuracy_axis.set_title(f"{model}: accuracy")
+    accuracy_axis.set_xlabel("epoch")
+    accuracy_axis.set_ylabel("accuracy")
+    accuracy_axis.legend()
+
+    figure.tight_layout()
+    os.makedirs(RESULTS_DIR, exist_ok=True)
+    path = os.path.join(RESULTS_DIR, f"{model}_curves.png")
+    figure.savefig(path, dpi=150)
+    plot.close(figure)
+    print(f"saved {path}")
 
 # Testing print functions :)
 def tester():

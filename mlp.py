@@ -92,7 +92,7 @@ class MLP:
 
     def train(self, d, n_epochs, batch_size, learning_rate=reuse.LEARNING_RATE):
         rng = np.random.default_rng(reuse.STUDENT_ID)
-        history = {"train_loss": [], "val_loss": [], "val_accuracy": []}
+        history = {"train_loss": [], "validation_loss": [],"train_accuracy":[], "validation_accuracy": []}
         for epoch in range(1, n_epochs+1):
             order = rng.permutation(len(d["X_train"]))
             for start in range(0, len(d["X_train"]), batch_size):
@@ -104,13 +104,15 @@ class MLP:
             train_output, unused = self.forward(d["X_train"])
             validation_output, unused = self.forward(d["X_val"])
             train_loss = reuse.BCE(d["Y_train"], train_output)
+            train_accuracy = np.mean(np.argmax(train_output, axis=1) == d["y_train"])
             validation_loss = reuse.BCE(d["Y_val"], validation_output)
             validation_accuracy = np.mean(np.argmax(validation_output, axis=1) == d["y_val"])
 
             #Using the epoch as the index anyways (well minus 1 cuz it looks nicer when printed), record the history of training loss, validation loss, and validation accuracy
             history["train_loss"].append(train_loss)
-            history["val_loss"].append(validation_loss)
-            history["val_accuracy"].append(validation_accuracy)
+            history["validation_loss"].append(validation_loss)
+            history["train_accuracy"].append(train_accuracy)
+            history["validation_accuracy"].append(validation_accuracy)
 
             # Test print
             print(f"epoch {epoch}: train loss {train_loss:.4f}, validation loss {validation_loss:.4f}, "f"validation accuracy {validation_accuracy:.3f}")
