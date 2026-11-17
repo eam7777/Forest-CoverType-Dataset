@@ -10,19 +10,17 @@ ACTIVATIONS = {
 }
 
 def get_activation(name):
-    # Working with the activation functions in reuse.py, pull both at once
-    try:
-        return ACTIVATIONS[name]
-    except KeyError:
-        print(f"Key Error caught: no known activation function called: {name}")
+    if name not in ACTIVATIONS:
+        raise ValueError(f"Unknown activation")
+    return ACTIVATIONS[name]
 
 
 class MLP:
     # Default activation is ReLU in all hidden layers, only the 
-    def __init__(self, layers, activation):
+    def __init__(self, layers, activation, random_gen=reuse.STUDENT_ID):
         self.layer_sizes = layers
         self.activation, self.activation_slope = get_activation(activation)
-        self.rng = np.random.default_rng(reuse.STUDENT_ID)
+        self.rng = np.random.default_rng(random_gen)
 
         #weights and biases in a 2d array showing
         self.weights = []
@@ -82,17 +80,17 @@ class MLP:
 
         return gradient_w, gradient_b
 
-    def update(self, gradient_w, gradient_b):
+    def update(self, gradient_w, gradient_b, learning_rate):
         for layer in range(len(self.layer_sizes) - 1):
-            self.weights[layer] -= reuse.LEARNING_RATE * gradient_w[layer]
-            self.biases[layer] -= reuse.LEARNING_RATE * gradient_b[layer]
+            self.weights[layer] -= learning_rate * gradient_w[layer]
+            self.biases[layer] -= learning_rate * gradient_b[layer]
 
-    def step(self, X, Y):
+    def step(self, X, Y, learning_rate):
         unused, stored = self.forward(X)
         gradient_w, gradient_b = self.backward(stored, Y)
-        self.update(gradient_w, gradient_b)
+        self.update(gradient_w, gradient_b, learning_rate)
 
-    def train(self, d, n_epochs, batch_size):
+    def train(self, d, n_epochs, batch_size, learning_rate=reuse.LEARNING_RATE):
         rng = np.random.default_rng(reuse.STUDENT_ID)
         history = {"train_loss": [], "val_loss": [], "val_accuracy": []}
         for epoch in range(1, n_epochs+1):
@@ -100,7 +98,7 @@ class MLP:
             for start in range(0, len(d["X_train"]), batch_size):
                 end = start + batch_size
                 rows = order[start:end]
-                self.step(d["X_train"][rows], d["Y_train"][rows])
+                self.step(d["X_train"][rows], d["Y_train"][rows], learning_rate)
 
             # Getting validation and loss
             train_output, unused = self.forward(d["X_train"])
@@ -116,7 +114,7 @@ class MLP:
 
             # Test print
             print(f"epoch {epoch}: train loss {train_loss:.4f}, validation loss {validation_loss:.4f}, "f"validation accuracy {validation_accuracy:.3f}")
-
+        return history
 
 
 #Testing
