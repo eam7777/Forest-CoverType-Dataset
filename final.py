@@ -8,7 +8,7 @@ if __name__ == "__main__":
 
     # Train baseline
     print("\nBase Model:")
-    baseline = MLP([10,2,5], "tanh")
+    baseline = MLP([10,2,5], "tanh", dropout_rate=0.1)
     history_baseline, best_baseline = baseline.train(d, n_epochs=1000, batch_size=64)
     reuse.plot_graphs(history_baseline, "baseline")
     # Test baseline
@@ -20,7 +20,7 @@ if __name__ == "__main__":
 
     # Training deep model
     print("\nDeep Model:")
-    deepmodel = MLP([10,64,32,16,5], "relu")
+    deepmodel = MLP([10,64,32,16,5], "relu",dropout_rate=0.1)
     history_deepmodel, best_deepmodel = deepmodel.train(d, n_epochs=1000, batch_size=64)
     reuse.plot_graphs(history_deepmodel, "deep")
     # Test deep model

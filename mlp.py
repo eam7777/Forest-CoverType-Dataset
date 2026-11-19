@@ -17,8 +17,9 @@ def get_activation(name):
 
 class MLP:
     # Default activation is ReLU in all hidden layers, only the 
-    def __init__(self, layers, activation, random_gen=reuse.STUDENT_ID):
+    def __init__(self, layers, activation, random_gen=reuse.STUDENT_ID, dropout_rate = 0):
         self.layer_sizes = layers
+        self.dropout_rate = dropout_rate
         self.activation, self.activation_slope = get_activation(activation)
         self.rng = np.random.default_rng(random_gen)
 
@@ -39,9 +40,10 @@ class MLP:
             total += b.size
         return total
 
-    def forward(self,X): # Takes the input X, runs the weighted sum and activation function, then returns
+    def forward(self,X, training=False): # Takes the input X, runs the weighted sum and activation function, then returns
         v_output = [X] # a table of values, starting at the input variables
         w_sums = []
+        masks = []
         n_layers = len(self.layer_sizes) - 1
         for layer in range(n_layers):
             v_input = v_output[-1] # data from previous entry (layer=0, will just be X, layer=1 will be hidden layer 1's outputs)
@@ -51,11 +53,18 @@ class MLP:
                 output = reuse.sigmoid(total)
             else: # not output layer
                 output = self.activation(total)
+                keep = 1-self.dropout_rate
+                if training and self.dropout_rate>0: # DROPOUT: uses binomial distribution to create a mask, which when multiplies turns off nodes at random, or scales them up to compensate
+                    mask = self.rng.binomial(1, keep, size=output.shape) / keep
+                else:
+                    mask = np.ones(output.shape)
+                output = output*mask
+                masks.append(mask)
 
             w_sums.append(total) # stores each layers nodes weighted sums
             v_output.append(output) # stores each layers nodes output values
 
-        stored = {"V":v_output,"Z":w_sums}
+        stored = {"V":v_output,"Z":w_sums,"M": masks}
         return output, stored # Output is used only for when calculating loss/validation, stored is only used for training
 
     def backward(self, stored, Y):
@@ -65,6 +74,7 @@ class MLP:
         gradient_w = [None] * n_layers
         gradient_b = [None] * n_layers
         error_signal = reuse.error_signal(Y, v_output[-1]) # Finding error of the output layer v_output[-1]
+        masks = stored["M"]
 
         for layer in range(n_layers-1, -1, -1): # going backward
             v_input = v_output[layer]
@@ -76,7 +86,7 @@ class MLP:
             # Looping time
             if layer>0:
                 blame = error_signal @ self.weights[layer].T
-                error_signal = blame * self.activation_slope(w_sums[layer - 1])
+                error_signal = blame * self.activation_slope(w_sums[layer - 1]) * masks[layer-1]
 
         return gradient_w, gradient_b
 
@@ -86,7 +96,7 @@ class MLP:
             self.biases[layer] -= learning_rate * gradient_b[layer]
 
     def step(self, X, Y, learning_rate):
-        unused, stored = self.forward(X)
+        unused, stored = self.forward(X, training=True)
         gradient_w, gradient_b = self.backward(stored, Y)
         self.update(gradient_w, gradient_b, learning_rate)
 
