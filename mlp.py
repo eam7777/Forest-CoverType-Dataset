@@ -90,9 +90,18 @@ class MLP:
         gradient_w, gradient_b = self.backward(stored, Y)
         self.update(gradient_w, gradient_b, learning_rate)
 
-    def train(self, d, n_epochs, batch_size, learning_rate=reuse.LEARNING_RATE):
+    def train(self, d, n_epochs, batch_size, learning_rate=reuse.LEARNING_RATE, patience=20):
         rng = np.random.default_rng(reuse.STUDENT_ID)
         history = {"train_loss": [], "validation_loss": [],"train_accuracy":[], "validation_accuracy": []}
+        
+        # Early stopping vars
+        best_validation_loss = np.inf
+        best_epoch = 0
+        best_weights = None
+        best_biases = None
+        epochs_without_improvement = 0
+        e = 1e-6
+
         for epoch in range(1, n_epochs+1):
             order = rng.permutation(len(d["X_train"]))
             for start in range(0, len(d["X_train"]), batch_size):
@@ -115,8 +124,25 @@ class MLP:
             history["validation_accuracy"].append(validation_accuracy)
 
             # Test print
-            print(f"epoch {epoch}: train loss {train_loss:.4f}, validation loss {validation_loss:.4f}, "f"validation accuracy {validation_accuracy:.3f}")
-        return history
+            #print(f"epoch {epoch}: train loss {train_loss:.4f}, validation loss {validation_loss:.4f}, "f"validation accuracy {validation_accuracy:.3f}")
+
+            # Early stopping stuff
+            if validation_loss < best_validation_loss - e:
+                best_validation_loss = validation_loss
+                best_epoch = epoch
+                best_weights = [w.copy() for w in self.weights]
+                best_biases = [b.copy() for b in self.biases]
+                epochs_without_improvement = 0
+            else:
+                epochs_without_improvement += 1
+                if epochs_without_improvement >= patience:
+                    print(f"Best epoch: {best_epoch}")
+                    break
+
+        # Go back to best weights and biases and return
+        self.weights = best_weights
+        self.biases = best_biases 
+        return history, best_epoch
 
 
 #Testing

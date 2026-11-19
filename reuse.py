@@ -229,7 +229,7 @@ def plot_graphs(history, model):
     path = os.path.join(RESULTS_DIR, f"{model}_curves.png")
     figure.savefig(path, dpi=150)
     plot.close(figure)
-    print(f"saved {path}")
+    # print(f"saved {path}")
 
 # Testing print functions :)
 def tester():
