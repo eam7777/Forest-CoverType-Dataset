@@ -136,10 +136,11 @@ class MLP:
             else:
                 epochs_without_improvement += 1
                 if epochs_without_improvement >= patience:
-                    print(f"Best epoch: {best_epoch}")
+                    
                     break
 
         # Go back to best weights and biases and return
+        print(f"Best epoch: {best_epoch}")
         self.weights = best_weights
         self.biases = best_biases 
         return history, best_epoch
