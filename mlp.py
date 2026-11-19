@@ -93,7 +93,7 @@ class MLP:
 
     def update(self, gradient_w, gradient_b, learning_rate):
         for layer in range(len(self.layer_sizes) - 1):
-            self.weights[layer] -= learning_rate * ((gradient_w[layer] + self.weight_decay) * self.weights[layer]) # Weight decay added (new weight = old weight - learning rate * (gradient + lambda * old weight))
+            self.weights[layer] -= learning_rate * (gradient_w[layer] + self.weight_decay * self.weights[layer]) # Weight decay added (new weight = old weight - learning rate * (gradient + lambda * old weight))
             self.biases[layer] -= learning_rate * gradient_b[layer]
 
     def step(self, X, Y, learning_rate):
