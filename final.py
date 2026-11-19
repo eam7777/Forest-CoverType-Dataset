@@ -20,7 +20,7 @@ if __name__ == "__main__":
 
     # Training deep model
     print("\nDeep Model:")
-    deepmodel = MLP([10,64,32,16,5], "relu",dropout_rate=0.1, weight_decay=1e-4) # Same drop and wd for fair comparison
+    deepmodel = MLP([10,64,64,64,5], "relu",dropout_rate=0.1, weight_decay=1e-4) # Same drop and wd for fair comparison
     history_deepmodel, best_deepmodel = deepmodel.train(d, n_epochs=1000, batch_size=64)
     reuse.plot_graphs(history_deepmodel, "deep")
     # Test deep model
