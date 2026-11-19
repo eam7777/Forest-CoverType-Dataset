@@ -17,9 +17,10 @@ def get_activation(name):
 
 class MLP:
     # Default activation is ReLU in all hidden layers, only the 
-    def __init__(self, layers, activation, random_gen=reuse.STUDENT_ID, dropout_rate = 0):
+    def __init__(self, layers, activation, random_gen=reuse.STUDENT_ID, dropout_rate = 0, weight_decay=0):
         self.layer_sizes = layers
         self.dropout_rate = dropout_rate
+        self.weight_decay = weight_decay
         self.activation, self.activation_slope = get_activation(activation)
         self.rng = np.random.default_rng(random_gen)
 
@@ -92,7 +93,7 @@ class MLP:
 
     def update(self, gradient_w, gradient_b, learning_rate):
         for layer in range(len(self.layer_sizes) - 1):
-            self.weights[layer] -= learning_rate * gradient_w[layer]
+            self.weights[layer] -= learning_rate * ((gradient_w[layer] + self.weight_decay) * self.weights[layer]) # Weight decay added (new weight = old weight - learning rate * (gradient + lambda * old weight))
             self.biases[layer] -= learning_rate * gradient_b[layer]
 
     def step(self, X, Y, learning_rate):
