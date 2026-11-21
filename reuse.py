@@ -204,25 +204,34 @@ def initialise_weight(m,n,rng, what_activation, is_output):
     
 # GRAPHING FUNCTIONS, takes history from MLP class and plots graphs
 
-def plot_graphs(history, model):
-    epochs = range(1, len(history["train_loss"])+ 1) # Just how many epochs there are starting at 1
+def plot_graphs(history, model, best_epoch):
+    epochs = range(1, len(history["train_loss"]) + 1) # Just how many epochs there are starting at 1
+    best = best_epoch - 1 # position of the best epoch in the history lists (lists start at 0)
     figure, (loss_axis, accuracy_axis) = plot.subplots(1, 2, figsize=(11, 4))
-    
+
     # LOSS graph
     loss_axis.plot(epochs, history["train_loss"], label="training")
     loss_axis.plot(epochs, history["validation_loss"], label="validation")
+    loss_axis.axvline(best_epoch, color="grey", linestyle="--", label=f"best epoch ({best_epoch})") # dashed line at the best epoch
+    loss_axis.scatter(best_epoch, history["validation_loss"][best], color="black", zorder=3) # dot on the validation curve (zorder puts it on top)
+    loss_axis.text(0.97, 0.60, f"at epoch {best_epoch}:\ntraining {history['train_loss'][best]:.4f}\nvalidation {history['validation_loss'][best]:.4f}",
+                   transform=loss_axis.transAxes, ha="right", va="top", bbox=dict(boxstyle="round", facecolor="white", alpha=0.9))
     loss_axis.set_title(f"{model}: loss")
     loss_axis.set_xlabel("epoch")
     loss_axis.set_ylabel("BCE loss")
-    loss_axis.legend()
+    loss_axis.legend(loc="upper right")
 
     # ACCURACY graph
     accuracy_axis.plot(epochs, history["train_accuracy"], label="training")
     accuracy_axis.plot(epochs, history["validation_accuracy"], label="validation")
+    accuracy_axis.axvline(best_epoch, color="grey", linestyle="--", label=f"best epoch ({best_epoch})")
+    accuracy_axis.scatter(best_epoch, history["validation_accuracy"][best], color="black", zorder=3)
+    accuracy_axis.text(0.97, 0.05, f"at epoch {best_epoch}:\ntraining {history['train_accuracy'][best]:.4f}\nvalidation {history['validation_accuracy'][best]:.4f}",
+                       transform=accuracy_axis.transAxes, ha="right", va="bottom", bbox=dict(boxstyle="round", facecolor="white", alpha=0.9))
     accuracy_axis.set_title(f"{model}: accuracy")
     accuracy_axis.set_xlabel("epoch")
     accuracy_axis.set_ylabel("accuracy")
-    accuracy_axis.legend()
+    accuracy_axis.legend(loc="center right")
 
     figure.tight_layout()
     os.makedirs(RESULTS_DIR, exist_ok=True)

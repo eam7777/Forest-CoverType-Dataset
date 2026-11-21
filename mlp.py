@@ -16,7 +16,7 @@ def get_activation(name):
 
 
 class MLP:
-    # Default activation is ReLU in all hidden layers, only the 
+    # easy to call class to make a neural network
     def __init__(self, layers, activation, random_gen=reuse.STUDENT_ID, dropout_rate = 0, weight_decay=0):
         self.layer_sizes = layers
         self.dropout_rate = dropout_rate
@@ -151,7 +151,7 @@ class MLP:
                     break
 
         # Go back to best weights and biases and return
-        print(f"Best epoch: {best_epoch}")
+        # print(f"Best epoch: {best_epoch}")
         self.weights = best_weights
         self.biases = best_biases 
         return history, best_epoch
