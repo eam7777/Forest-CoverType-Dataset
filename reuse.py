@@ -96,7 +96,7 @@ def splitting(X,y):
     return X_train, y_train, X_val, y_val, X_test, y_test
 
 def standardise(a, b, c):
-    # Standardising the features using StandardScaler from sklearn as per the brief, reusable with x data and y data
+    # Standardising the features using StandardScaler from sklearn as per the brief, reusable for any data
     scaler = StandardScaler().fit(a)
     return scaler.transform(a), scaler.transform(b), scaler.transform(c)
 
@@ -121,8 +121,7 @@ def class_split_table(y_train, y_val, y_test, class_names):
 
 # run data processing in one go
 def data():
-    np.set_printoptions(precision=4, suppress=True) # so i dont have to format every print
-    # Test the load_raw function
+    # np.set_printoptions(precision=4, suppress=True) # so i dont have to format every print
     dataframe, features, class_ids = load_raw(DATA_PATH)
     random_classes = choose_classes(class_ids) # Pick random K of 7 classes
     samples = sampling(random_classes, dataframe) # Take 2500 rows from each class K, and put into one big dataframe samples
@@ -141,7 +140,7 @@ def data():
     X_train, X_val, X_test = standardise(X_train, X_val, X_test)
     # print(X_train.mean(axis=0).round(6), X_train.std(axis=0).round(6))
     # print(one_hot(y_train[0]), class_names[np.argmax(one_hot(y_train[0]))]) # Doing class_names(np.argmax(one_hot(y_train[n]))) on row n of the dataframe returns the class index corresponding to class_names
-    return {"X_train": X_train, "y_train": y_train, "Y_train": one_hot(y_train), "X_val": X_val,     "y_val": y_val,     "Y_val": one_hot(y_val), "X_test": X_test,   "y_test": y_test,   "Y_test": one_hot(y_test), "class_names": class_names}
+    return {"X_train": X_train,"y_train": y_train,"Y_train": one_hot(y_train),"X_val": X_val,"y_val": y_val,"Y_val": one_hot(y_val),"X_test": X_test,"y_test": y_test,"Y_test": one_hot(y_test),"class_names": class_names}
 
 
 # ACTIVATION FUNCTIONS, using sigmoid at output layer for both models, then tanh at hidden layers for baseline model, and relu at hidden layers for deep model
@@ -170,7 +169,7 @@ def tanh_slope(x): # 1 - tanh(x)^2
 
 # LOSS FUNCTIONS, using BCE at output layer
 
-def BCE(y_true, y_pred): # only actually used to see the average loss, not actual training since BCE derivative is y_true-y_pred, which is actually used for training 
+def BCE(y_true, y_pred): # only actually used to see the average loss
     # Kind of is used in training for the patience and early stopping thingy
     # BCE = -1/n * sum(y_true * log(y_pred) + (1 - y_true) * log(1 - y_pred))
     e = 1e-12 
@@ -241,17 +240,17 @@ def plot_graphs(history, model, best_epoch):
     # print(f"saved {path}")
 
 # Testing print functions :)
-def tester():
-    np.set_printoptions(precision=4, suppress=True) # so i dont have to format every print
+# def tester():
+#     np.set_printoptions(precision=4, suppress=True) # so i dont have to format every print
     # z = np.array([[1.0, 2.0, 3.0]])
     # print(BCE(np.array([[0, 0, 1]]), sigmoid(z)))      # 3.4888...
     # print(BCE(np.eye(5)[[0, 3]], np.full((2, 5), 0.5)))  # 3.4657... (5 x ln 2)
     # print(error_signal(np.array([[0, 0, 0, 1, 0]]), np.array([[0.1, 0.2, 0.05, 0.7, 0.3]])))
     # rng = np.random.default_rng(STUDENT_ID)
 
-    pass
+    # pass
 
 
-if __name__ == "__main__":
-    d = data()
-    tester()
+# if __name__ == "__main__":
+#     d = data()
+#     tester()

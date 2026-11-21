@@ -10,7 +10,7 @@ if __name__ == "__main__":
 
     # Train baseline
     print("\nBase Model:")
-    baseline = MLP([10,2,5], "tanh")
+    baseline = MLP([reuse.N_FEATURES,2,reuse.K_CLASSES], "tanh")
     history_baseline, best_baseline = baseline.train(d, n_epochs=1000, batch_size=64)
     reuse.plot_graphs(history_baseline, "baseline", best_baseline)
     # Test baseline
@@ -19,7 +19,7 @@ if __name__ == "__main__":
     print(f"Task 1 base model: best epoch {best_baseline}, test accuracy {test_accuracy:.4f}")
     
     # # Training deep model
-    # print("\nDeep Model (no dropout or weight decay):")
+    # print("\nDeep Model:")
     # deepmodel = MLP([10,64,64,64,5], "relu",dropout_rate=0.1, weight_decay=1e-4) # drop=0.1 and wd = 1e-4 gives optimal result compared to 0.1<drop<0.5, and 1e-5<wd<1e-3
     # history_deepmodel, best_deepmodel = deepmodel.train(d, n_epochs=1000, batch_size=64)
     # reuse.plot_graphs(history_deepmodel, "Deep Model - No Techniques")
@@ -50,7 +50,7 @@ if __name__ == "__main__":
 
         for seed in seeds:
             # print(f"\n{name}, seed {seed}:")
-            model = MLP([10,64,64,64,5], "relu", random_gen=seed, dropout_rate=dropout, weight_decay=weight_decay)
+            model = MLP([reuse.N_FEATURES,64,64,64,reuse.K_CLASSES], "relu", random_gen=seed, dropout_rate=dropout, weight_decay=weight_decay)
             history, best_epoch = model.train(d, n_epochs=1000, batch_size=64)
             best_epochs.append(best_epoch)
 

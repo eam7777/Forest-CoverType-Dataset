@@ -1,4 +1,4 @@
-# Baseline model using Multi Layer Perceptron
+# Multi-Layered Perceptron builder
 
 import numpy as np
 import reuse
@@ -24,11 +24,11 @@ class MLP:
         self.activation, self.activation_slope = get_activation(activation)
         self.rng = np.random.default_rng(random_gen)
 
-        #weights and biases in a 2d array showing
+        #weights and biases in a 2d array showing the layer, and the weights/biases
         self.weights = []
         self.biases = []
         tables = len(layers) - 1
-        for i, (m,n) in enumerate(zip(layers[:-1],layers[1:])): # Starting at hidden layer's 1 and 2, so on, finding m inputs, and n outputs
+        for i, (m,n) in enumerate(zip(layers[:-1],layers[1:])): # Starting at input layer and hidden layer 1, so on, finding m inputs, and n outputs
             is_output = (i == tables-1) # check if we at the output layer for initialising next weights
             self.weights.append(reuse.initialise_weight(m,n,self.rng,activation,is_output)) # random weights using the activation func 
             self.biases.append(np.zeros(n)) # all biases 0 at start
@@ -80,7 +80,7 @@ class MLP:
         for layer in range(n_layers-1, -1, -1): # going backward
             v_input = v_output[layer]
 
-            # Time to find out the gradient of the descent for the weights, and the biases to be updated
+            # Time to find out the gradient of the descent for the weights, and the biases 
             gradient_w[layer] = -(v_input.T @ error_signal) # .T "transpose" just rotates a table so cols = rows, rows = cols. 
             gradient_b[layer] = -np.sum(error_signal, axis=0)
 
@@ -128,7 +128,7 @@ class MLP:
             validation_loss = reuse.BCE(d["Y_val"], validation_output)
             validation_accuracy = np.mean(np.argmax(validation_output, axis=1) == d["y_val"])
 
-            #Using the epoch as the index anyways (well minus 1 cuz it looks nicer when printed), record the history of training loss, validation loss, and validation accuracy
+            #Using the epoch as the index anyways, record the history of training loss, validation loss, and validation accuracy
             history["train_loss"].append(train_loss)
             history["validation_loss"].append(validation_loss)
             history["train_accuracy"].append(train_accuracy)
