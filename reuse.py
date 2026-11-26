@@ -6,6 +6,8 @@ import pandas as pd
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 import matplotlib.pyplot as plot
+import seaborn
+from sklearn.metrics import confusion_matrix
 
 
 ###############################
@@ -238,6 +240,18 @@ def plot_graphs(history, model, best_epoch):
     figure.savefig(path, dpi=150)
     plot.close(figure)
     # print(f"saved {path}")
+
+def plot_confusion(y_true, y_pred, class_names, model):
+    # rows = real, columns = model guess
+    matrix = confusion_matrix(y_true, y_pred)
+    figure, axis = plot.subplots(figsize=(6.5, 5.5))
+    seaborn.heatmap(matrix, annot=True, fmt="d", cmap="Blues", xticklabels=class_names, yticklabels=class_names, ax=axis)
+    axis.set_xlabel("predicted class")
+    axis.set_ylabel("true class")
+    axis.set_title(f"{model}: confusion matrix (test set)")
+    figure.tight_layout()
+    figure.savefig(os.path.join(RESULTS_DIR, f"{model}_confusion.png"), dpi=150)
+    plot.close(figure)
 
 # Testing print functions :)
 # def tester():

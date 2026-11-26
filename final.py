@@ -16,8 +16,9 @@ if __name__ == "__main__":
     # Test baseline
     test_output, unused = baseline.forward(d["X_test"])
     test_accuracy = np.mean(np.argmax(test_output, axis=1) == d["y_test"])
-    print(f"Task 1 base model: best epoch {best_baseline}, test accuracy {test_accuracy:.4f}")
-    
+    test_loss = reuse.BCE(d["Y_test"], test_output)
+    print(f"Task 1 base model: best epoch {best_baseline}, test loss {test_loss:.4f}, test accuracy {test_accuracy:.4f}")
+    reuse.plot_confusion(d["y_test"], np.argmax(test_output, axis=1), d["class_names"], "baseline")
     # # Training deep model
     # print("\nDeep Model:")
     # deepmodel = MLP([10,64,64,64,5], "relu",dropout_rate=0.1, weight_decay=1e-4) # drop=0.1 and wd = 1e-4 gives optimal result compared to 0.1<drop<0.5, and 1e-5<wd<1e-3
@@ -65,7 +66,9 @@ if __name__ == "__main__":
             test_accuracies.append(np.mean(np.argmax(test_output, axis=1) == d["y_test"]))
 
             if name == "both techniques" and seed==reuse.STUDENT_ID: # Task 2's main model using my student ID and both techniques (should just be the first model ran)
-                print(f"Task 2 deep model: best epoch {best_epoch}, test accuracy {test_accuracies[-1]:.4f}")
+                test_loss = reuse.BCE(d["Y_test"], test_output)
+                print(f"Task 2 deep model: best epoch {best_epoch}, test loss {test_loss:.4f}, test accuracy {test_accuracies[-1]:.4f}")
+                reuse.plot_confusion(d["y_test"], np.argmax(test_output, axis=1), d["class_names"], "deep")
 
         # Average and standard deviation over the 3 seeds
         summary.append({
@@ -83,3 +86,36 @@ if __name__ == "__main__":
     table = pandas.DataFrame(summary)
     print("\n" + table.to_string(index=False))
     table.to_csv(os.path.join(reuse.RESULTS_DIR, "ablation.csv"), index=False)
+
+
+    # Hyper-parameter variations, one change at a time from the main settings (my student ID seed)
+    print("\nHyper-parameter variations:")
+    variations = [
+        # (name, layers, activation, dropout, weight decay, learning rate)
+        ("baseline, learn 0.01", [10,2,5], "tanh", 0.0, 0.0, 0.01),
+        ("baseline, learn 0.05", [10,2,5], "tanh", 0.0, 0.0, 0.05),
+        ("baseline, learn 0.2",  [10,2,5], "tanh", 0.0, 0.0, 0.2),
+        ("deep, learn 0.01", [10,64,64,64,5], "relu", 0.1, 1e-4, 0.01),
+        ("deep, learn 0.05", [10,64,64,64,5], "relu", 0.1, 1e-4, 0.05),
+        ("deep, learn 0.2",  [10,64,64,64,5], "relu", 0.1, 1e-4, 0.2),
+        ("deep, 32-32-32",   [10,32,32,32,5],    "relu", 0.1, 1e-4, 0.05),
+        ("deep, 64-32-16",   [10,64,32,16,5],    "relu", 0.1, 1e-4, 0.05),
+        ("deep, 128-64-32",  [10,128,64,32,5],   "relu", 0.1, 1e-4, 0.05),
+        ("deep, 128-128-128",[10,128,128,128,5], "relu", 0.1, 1e-4, 0.05),
+    ]
+    rows = []
+    for name, layers, activation, dropout, weight_decay, learning_rate in variations:
+        model = MLP(layers, activation, dropout_rate=dropout, weight_decay=weight_decay)
+        history, best_epoch = model.train(d, n_epochs=1000, batch_size=64, learning_rate=learning_rate)
+        validation_output, unused = model.forward(d["X_val"])
+        test_output, unused = model.forward(d["X_test"])
+        rows.append({
+            "run": name,
+            "parameters": model.num_parameters(),
+            "best epoch": best_epoch,
+            "validation loss": round(reuse.BCE(d["Y_val"], validation_output), 4),
+            "test accuracy": round(np.mean(np.argmax(test_output, axis=1) == d["y_test"]), 4),
+        })
+    table = pandas.DataFrame(rows)
+    print("\n" + table.to_string(index=False))
+    table.to_csv(os.path.join(reuse.RESULTS_DIR, "variations.csv"), index=False)
