@@ -245,7 +245,7 @@ def plot_confusion(y_true, y_pred, class_names, model):
     # rows = real, columns = model guess
     matrix = confusion_matrix(y_true, y_pred)
     figure, axis = plot.subplots(figsize=(6.5, 5.5))
-    seaborn.heatmap(matrix, annot=True, fmt="d", cmap="Blues", xticklabels=class_names, yticklabels=class_names, ax=axis)
+    seaborn.heatmap(matrix, annot=True, fmt="d", cmap="YlOrRd", xticklabels=class_names, yticklabels=class_names, ax=axis)
     axis.set_xlabel("predicted class")
     axis.set_ylabel("true class")
     axis.set_title(f"{model}: confusion matrix (test set)")
