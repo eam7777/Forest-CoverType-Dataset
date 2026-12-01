@@ -37,9 +37,9 @@ if __name__ == "__main__":
     # Name of each run and its dropout rate and weight decay
     runs = {
         "both techniques": (0.1, 1e-4),
-        "no dropout":      (0.0, 1e-4),
-        "no weight decay": (0.1, 0.0),
-        "neither":         (0.0, 0.0)
+        "Only weight decay":(0.0, 1e-4),
+        "Only dropout": (0.1, 0.0),
+        "neither":(0.0, 0.0)
     }
     # 2 loops, 1 for the type of test, 1 for the seed, finding averages
     summary = []
@@ -95,6 +95,8 @@ if __name__ == "__main__":
         ("baseline, learn 0.01", [10,2,5], "tanh", 0.0, 0.0, 0.01),
         ("baseline, learn 0.05", [10,2,5], "tanh", 0.0, 0.0, 0.05),
         ("baseline, learn 0.2",  [10,2,5], "tanh", 0.0, 0.0, 0.2),
+        ("baseline, relu",    [10,2,5],         "relu",    0.0, 0.0,  0.05), # Swaps tanh -> ReLU
+        ("baseline, sigmoid", [10,2,5],         "sigmoid", 0.0, 0.0,  0.05), # Swaps tanh -> Sigmoid
         ("deep, learn 0.01", [10,64,64,64,5], "relu", 0.1, 1e-4, 0.01),
         ("deep, learn 0.05", [10,64,64,64,5], "relu", 0.1, 1e-4, 0.05),
         ("deep, learn 0.2",  [10,64,64,64,5], "relu", 0.1, 1e-4, 0.2),
@@ -102,6 +104,8 @@ if __name__ == "__main__":
         ("deep, 64-32-16",   [10,64,32,16,5],    "relu", 0.1, 1e-4, 0.05),
         ("deep, 128-64-32",  [10,128,64,32,5],   "relu", 0.1, 1e-4, 0.05),
         ("deep, 128-128-128",[10,128,128,128,5], "relu", 0.1, 1e-4, 0.05),
+        ("deep, tanh",        [10,64,64,64,5],  "tanh",    0.1, 1e-4, 0.05), # Swaps ReLU -> tanh
+        ("deep, sigmoid",     [10,64,64,64,5],  "sigmoid", 0.1, 1e-4, 0.05), # Swaps ReLU -> Sigmoid
     ]
     rows = []
     for name, layers, activation, dropout, weight_decay, learning_rate in variations:
